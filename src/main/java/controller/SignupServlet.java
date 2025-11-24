@@ -18,10 +18,10 @@ public class SignupServlet extends HttpServlet{
 		String password = request.getParameter("password");
 		String result = userBO.register(username, password);
 		if(result.equals("Success")) {
-			response.sendRedirect("jsp/Login.jsp");
+			response.sendRedirect("jsp/login.jsp");
 		} else {
 			request.setAttribute("errorMsg", result);
-			request.getRequestDispatcher("/jsp/Signup.jsp").forward(request, response);
+			request.getRequestDispatcher("/jsp/signup.jsp").forward(request, response);
 		}		
 	}
 }

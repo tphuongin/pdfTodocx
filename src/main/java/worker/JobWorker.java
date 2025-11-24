@@ -60,7 +60,7 @@ public class JobWorker implements Runnable {
                 System.out.println("WORKER EXECUTOR: Retrieved Task " + task.getId() + ". Delegating to Service.");
                 conversionService.processTask(task);
                 System.out.println("WORKER EXECUTOR: Task " + task.getId() + " processing cycle finished.");
-
+                
                 // Gọi tiếp nếu còn job
                 processNextJob();
             }

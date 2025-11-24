@@ -26,7 +26,7 @@ public class CleanUploadServlet extends HttpServlet {
             if (success) {
                 response.getWriter().write("CLEANUP_SUCCESS");
             } else {
-                // Nếu thất bại, có thể là do file bị khóa/quyền truy cập
+
                 response.getWriter().write("CLEANUP_FAILED: Failed to delete directory or files within. Check server logs for details.");
             }
         } else {
@@ -34,7 +34,7 @@ public class CleanUploadServlet extends HttpServlet {
         }
     }
 
-    // ⭐⭐⭐ HÀM CHÍNH (Đã Tách) ⭐⭐⭐
+
     public boolean cleanUploadedFolder(String token) {
         // D:/pdf_converter_uploads/token_UUID
         File folder = new File(UPLOAD_DIR + File.separator + token); 

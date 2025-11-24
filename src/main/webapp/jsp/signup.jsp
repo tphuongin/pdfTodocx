@@ -193,7 +193,7 @@
         </form>
 
         <div class="footer-link">
-            <p>Bạn đã có tài khoản? <a href="login.jsp">Đăng nhập ngay</a></p>
+            <p>Bạn đã có tài khoản? <a href="jsp/login.jsp">Đăng nhập ngay</a></p>
         </div>
 
     </div>

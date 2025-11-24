@@ -10,14 +10,11 @@ public class ConversionTask {
     private String docxFilePath;
     private long fileSize;
     
-    // ⭐ Sử dụng Enum độc lập
+
     private TaskStatus status; 
     
     private Timestamp createdAt;
     private Timestamp updatedAt;
-
-    // Constructor (Bạn nên tạo constructor)
-    // ...
 
     // Getters and Setters
 

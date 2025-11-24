@@ -23,10 +23,7 @@ public class WorkerMaster {
         System.out.println("MASTER: Worker registered: " + workerAddress + ". Total active: " + ACTIVE_WORKERS.size());
     }
 
-    /**
-     * Gửi thông báo CHECK_QUEUE đến TẤT CẢ các Worker đang hoạt động.
-     * (Được DAO gọi sau khi Task được lưu thành công).
-     */
+
     public static void notifyWorkerForNewTask() {
         if (ACTIVE_WORKERS.isEmpty()) {
             System.out.println("MASTER: No workers available to notify.");

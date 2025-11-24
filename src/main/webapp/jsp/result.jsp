@@ -26,14 +26,14 @@
     --secondary: #4cc9f0;
     --success: #06d6a0;
     --success-dark: #05b888;
-    --danger: #f72585;
-    --danger-dark: #e11575;
+    --danger: #ff5757; /* Màu đỏ tươi hơn cho UI */
+    --danger-dark: #e14040;
     --light: #f8f9fa;
     --dark: #212529;
     --gray: #6c757d;
     --gray-light: #e9ecef;
-    --shadow: 0 10px 30px rgba(0,0,0,0.08);
-    --shadow-hover: 0 15px 40px rgba(0,0,0,0.12);
+    --shadow: 0 15px 45px rgba(0,0,0,0.1); /* Shadow sâu hơn */
+    --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
     --radius: 16px;
     --transition: all 0.3s ease;
 }
@@ -50,25 +50,36 @@ body {
 }
 .container {
     width: 100%;
-    max-width: 600px;
+    max-width: 650px; /* Rộng hơn một chút */
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 25px;
 }
 .card {
     background: white;
-    padding: 40px 30px;
+    padding: 45px 35px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     width: 100%;
     text-align: center;
+    transition: var(--transition);
 }
+.card:hover {
+    box-shadow: var(--shadow-hover);
+}
+
 .header h1 {
-    font-size: 2rem;
+    font-size: 2.2rem;
     font-weight: 700;
     color: var(--primary-dark);
-    margin-bottom: 8px;
+    margin-bottom: 5px;
+}
+
+/* Biểu tượng trạng thái lớn */
+.status-icon {
+    font-size: 4rem;
+    margin: 20px auto 10px;
 }
 
 /* Spinner CSS */
@@ -76,8 +87,8 @@ body {
     border: 6px solid var(--gray-light);
     border-top: 6px solid var(--primary);
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
+    width: 50px;
+    height: 50px;
     animation: spin 1.5s linear infinite;
     margin: 20px auto;
 }
@@ -89,17 +100,25 @@ body {
 /* Status Colors */
 .status-label {
     display: inline-block;
-    padding: 6px 12px;
-    border-radius: 6px;
+    padding: 8px 16px;
+    border-radius: 10px;
     font-weight: 600;
-    margin-top: 10px;
+    margin-top: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 .status-PENDING, .status-NOT_FOUND { background: #ffeb3b; color: #795548; }
 .status-PROCESSING { background: var(--secondary); color: white; }
 .status-FINISHED { background: var(--success); color: white; }
 .status-FAILED { background: var(--danger); color: white; }
+.status-ERROR { background: var(--danger-dark); color: white; }
 
 /* Button Styles */
+.btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
 .btn {
     padding: 12px 25px;
     font-size: 16px;
@@ -109,10 +128,36 @@ body {
     cursor: pointer;
     font-weight: 600;
     transition: var(--transition);
-    margin-top: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
-.btn-success { background: var(--success); }
-.btn-success:hover { background: var(--success-dark); }
+.btn i { margin-right: 5px; }
+
+/* Nút chính */
+.btn-success { 
+    background: linear-gradient(45deg, var(--success), #3dd69d); 
+    box-shadow: 0 4px 15px rgba(6, 214, 160, 0.4);
+}
+.btn-success:hover { 
+    background: var(--success-dark); 
+    transform: translateY(-2px);
+}
+
+/* Nút phụ */
+.btn-secondary { 
+    background: var(--gray); 
+}
+.btn-secondary:hover { 
+    background: var(--dark); 
+    transform: translateY(-2px);
+}
+.btn-primary { 
+    background: var(--primary); 
+}
+.btn-primary:hover { 
+    background: var(--primary-dark); 
+    transform: translateY(-2px);
+}
+
 .hidden { display: none !important; }
 </style>
 </head>
@@ -125,6 +170,7 @@ body {
     </div>
 
     <div class="card">
+        <!-- PROCESSING/PENDING STATE -->
         <div id="processingSection">
             <div class="spinner"></div>
             <h2>Processing Tasks...</h2>
@@ -132,21 +178,41 @@ body {
             <div class="status-label status-PROCESSING" id="statusIndicator">PENDING</div>
         </div>
         
+        <!-- FINISHED STATE -->
         <div id="finishedSection" class="hidden">
+            <i class="fas fa-check-circle status-icon" style="color: var(--success);"></i>
             <h2 style="color: var(--success);">🎉 Conversion Complete!</h2>
-            <p>Your file(s) are ready to download.</p>
-            <button id="downloadButton" class="btn btn-success hidden">
-                <i class="fas fa-download"></i> Download Files
-            </button>
-            <p id="downloadTip" style="font-size: 12px; margin-top: 5px; color: var(--gray);"></p>
+            <p id="finishedMessage"></p>
+            <p id="downloadTip" style="font-size: 14px; margin-top: 10px; color: var(--gray);"></p>
+
+            <div class="btn-group">
+                <a id="downloadButton" class="btn btn-success hidden">
+                    <i class="fas fa-download"></i> Download Files
+                </a>
+                
+                <!-- BỔ SUNG: Nút History -->
+                <button onclick="window.location.href='<%= request.getContextPath() %>/HistoryServlet'" class="btn btn-primary">
+                    <i class="fas fa-history"></i> History
+                </button>
+            </div>
         </div>
 
+        <!-- FAILED STATE -->
         <div id="failedSection" class="hidden">
+            <i class="fas fa-times-circle status-icon" style="color: var(--danger);"></i>
             <h2 style="color: var(--danger);">❌ Conversion Failed</h2>
-            <p id="failureReason">One or more tasks failed during processing.</p>
+            <p id="failureReason" style="font-weight: 500;"></p>
+            
+            <div class="btn-group">
+                <!-- BỔ SUNG: Nút History -->
+                <button onclick="window.location.href='<%= request.getContextPath() %>/HistoryServlet'" class="btn btn-secondary">
+                    <i class="fas fa-history"></i> History
+                </button>
+            </div>
         </div>
         
-        <button onclick="window.location.href='<%= request.getContextPath() %>/index.jsp'" class="btn btn-secondary" style="margin-top: 30px; background: var(--gray);">
+        <!-- Nút Quay lại (Chỉ hiển thị khi đã có kết quả cuối cùng) -->
+        <button onclick="window.location.href='<%= request.getContextPath() %>/index.jsp'" class="btn btn-secondary" id="newConversionBtn" style="margin-top: 30px;">
             <i class="fas fa-redo"></i> Start New Conversion
         </button>
     </div>
@@ -155,15 +221,17 @@ body {
 <script>
     const SESSION_TOKEN = '<%= sessionToken %>';
     const STATUS_API_URL = '<%= request.getContextPath() %>/JobStatusServlet';
-    const DOWNLOAD_API_URL = '<%= request.getContextPath() %>/DownloadServlet'; // Cần tạo DownloadServlet
+    const DOWNLOAD_API_URL = '<%= request.getContextPath() %>/DownloadServlet'; 
 
     const processingSection = document.getElementById('processingSection');
     const finishedSection = document.getElementById('finishedSection');
     const failedSection = document.getElementById('failedSection');
     const statusIndicator = document.getElementById('statusIndicator');
     const progressMessage = document.getElementById('progressMessage');
+    const finishedMessage = document.getElementById('finishedMessage');
     const downloadButton = document.getElementById('downloadButton');
     const failureReason = document.getElementById('failureReason');
+    const newConversionBtn = document.getElementById('newConversionBtn');
     
     let pollInterval;
     let pollAttempts = 0;
@@ -174,13 +242,28 @@ body {
     function checkJobStatus() {
         pollAttempts++;
         
-        fetch(`${STATUS_API_URL}?sessionToken=${SESSION_TOKEN}`)
-            .then(response => response.text())
+        fetch(STATUS_API_URL + "?sessionToken=" + SESSION_TOKEN)
+            .then(response => {
+                if (!response.ok) {
+                    console.error('Polling HTTP error:', response.status);
+                    // Lỗi 404 hoặc Redirect (Unauthenticated)
+                    if (response.status === 404 || response.status === 302 || response.status === 401) {
+                         handleFatalError("Session expired or unauthorized access (HTTP " + response.status + "). Please log in again.");
+                    }
+                    throw new Error('Server returned HTTP error ' + response.status);
+                }
+                return response.text();
+            })
             .then(text => {
+                const cleanedText = text.trim(); 
+                console.log('Polling response:', cleanedText);
+                
                 // Phân tích phản hồi dạng Plain Text: "STATUS:FINISHED|3/3 files processed."
-                const parts = text.split('|');
+                const parts = cleanedText.split('|');
+                
                 if (parts.length < 2 || !parts[0].startsWith('STATUS:')) {
-                    handleFatalError("Invalid response format from server.");
+                    // Lỗi: Nhận được HTML/Server Error thay vì STATUS
+                    handleFatalError("Invalid response format from server. Server might be sending HTML/Login page.");
                     return;
                 }
                 
@@ -190,11 +273,10 @@ body {
                 updateUI(status, message);
             })
             .catch(error => {
-                console.error('Polling network error:', error);
+                console.error('Polling error:', error);
                 if (pollAttempts > 10) {
-                    handleFatalError("Network connection failed repeatedly.");
+                    handleFatalError("Network/Server connection failed repeatedly.");
                 }
-                // Nếu lỗi mạng, tiếp tục polling
             });
     }
 
@@ -213,11 +295,15 @@ body {
             finishedSection.classList.remove('hidden');
             
             // ⭐ Gán link Download chính thức
-            const downloadLink = `${DOWNLOAD_API_URL}?token=${SESSION_TOKEN}`;
+            const downloadLink = DOWNLOAD_API_URL + "?sessionToken=" + SESSION_TOKEN;
             downloadButton.href = downloadLink;
             downloadButton.classList.remove('hidden');
             
-            document.getElementById('downloadTip').textContent = `The link uses session token to retrieve all ${message.split('/')[1].split(' ')[0]} converted files.`;
+            // Cập nhật tip tải xuống
+            const totalFilesMatch = message.match(/(\d+)\/(\d+) files processed/);
+            const totalFiles = totalFilesMatch ? totalFilesMatch[2] : 'all';
+            finishedMessage.textContent = message; // Đặt thông báo tiến trình vào finishedSection
+            document.getElementById('downloadTip').textContent = `The conversion is complete. The download link is active for this session.`;
             
         } else if (status === 'FAILED' || status === 'NOT_FOUND') {
             clearInterval(pollInterval);
@@ -241,6 +327,8 @@ body {
         processingSection.classList.add('hidden');
         failedSection.classList.remove('hidden');
         failureReason.textContent = msg;
+        // Ẩn nút Start New Conversion nếu lỗi là do session
+        newConversionBtn.classList.add('hidden'); 
     }
 
     // Bắt đầu Polling sau 2 giây (để server kịp xử lý Job đầu tiên)
